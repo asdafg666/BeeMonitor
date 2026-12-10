@@ -135,7 +135,7 @@ html{scroll-padding-top:60px}
 <ul>
 <li><b>Încasare netă</b> = încasarea fără TVA. La vânzările către firme (venin, date, studii, stupi adoptați) prețul e introdus deja fără TVA.</li>
 <li><b>Comisioane</b>: Google Play sau plata directă pentru abonamente și evaluări; procesatorul de plăți pentru restul vânzărilor către apicultori; niciun comision la transferurile între firme.</li>
-<li><b>Partea institutului</b>, după baza din propunere: abonamente, din încasarea netă minus comisioane; echipamente, 10% din profit (încasare netă minus cost direct, comision și impozit); studii, din marjă (încasare netă minus cost direct); evaluări și date (vânzare sau închiriere, 60%), din profitul după toate taxele (încasare netă minus comision minus impozit); venin, analize la cerere, certificare și cursuri, din încasarea netă.</li>
+<li><b>Partea institutului</b>, după baza din propunere: abonamente, din încasarea netă minus comisioane; echipamente, 10% din profit (încasare netă minus cost direct, comision și impozit); studii, din marjă (încasare netă minus cost direct); evaluări și date (vânzare sau închiriere, 60%), din profitul după toate taxele (încasare netă minus comision minus impozit); venin, certificare și cursuri, din încasarea netă.</li>
 <li><b>Venin</b>: cota apicultorilor (implicit 40%, media dintre 30%, 35% și 45%) se scade din valoarea veninului. Costul pe gram acoperă cheltuielile de teren.</li>
 <li><b>Impozit</b>: în regimul micro, procentul se aplică pe toată încasarea netă. Cu impozit pe profit, 16% din profitul rămas după costurile fixe.</li>
 <li><b>Profit BeeMonitor</b> = încasare netă − comisioane − costuri directe − apicultori − institut − costuri fixe − impozit.</li>
@@ -250,7 +250,6 @@ const D={
  {g:'Aplicația',k:'e25',n:'Evaluare simplă (AI)',u:'cereri/lună',per:12,q:100,p:25,c:1,i:90,b:'profit',ch:'app',vat:1,on:1},
  {g:'Aplicația',k:'e50',n:'Evaluare completă',u:'cereri/lună',per:12,q:40,p:50,c:1,i:90,b:'profit',ch:'app',vat:1,on:1},
  {g:'Aplicația',k:'e75',n:'Evaluare specifică',u:'cereri/lună',per:12,q:10,p:75,c:1,i:90,b:'profit',ch:'app',vat:1,on:1},
- {g:'Aplicația',k:'lab',n:'Analize biologice la cerere',u:'analize/lună',per:12,q:20,p:150,c:0,i:70,b:'value',ch:'pay',vat:1,on:1},
  {g:'Aplicația',k:'map',n:'Harta culesului (supliment)',u:'abonați activi',per:12,q:50,p:20,c:0,i:15,b:'net',ch:'app',vat:1,on:0,pu:'lei/lună'},
  {g:'Aplicația',k:'theft',n:'Alertă la furt (supliment)',u:'abonați activi',per:12,q:80,p:10,c:1,i:15,b:'net',ch:'app',vat:1,on:0,pu:'lei/lună'},
  {g:'Echipamente',k:'sensor',n:'Cutie cu senzori',u:'bucăți/an',per:1,q:150,p:900,c:550,i:10,b:'hw',ch:'pay',vat:1,on:1},

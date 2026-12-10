@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Simulator venituri BeeMonitor</title>
+<meta name="claude:search" content="Simulator interactiv de venituri pentru o platformă apicolă: abonamente, evaluări ale stupinei, echipamente, venin, vânzarea datelor și alte surse. Introduci numărul de abonați, cereri sau bucăți vândute, iar pagina scade TVA, comisioane, impozit, costuri și partea institutului și arată profitul orientativ. Sub simulator e propunerea completă de colaborare cu un institut apicol: roluri, procente, condiții și puncte deschise. Arată ca un registru contabil pe fond galben-miere, cu o bară care împarte fiecare leu încasat.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a money tool shown to a partner institute
+   IDEA a beekeeper's ledger: every leu collected is split, like a frame of comb divided into cells
+   PICTURE one wide bar across the honey band: where each leu goes, from TVA to BeeMonitor's profit
+   COLOUR honey ground band, white ledger below; institute blue, costs brick, beekeepers olive, BeeMonitor deep brown
+   TYPE Archivo 800 display + Archivo text
+   LAYOUT laptop: band with finding, totals and bar; below, settings column left, ledger table right. phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16120c);--ink:light-dark(#22180b,#f3ead9);--mut:light-dark(#6d6252,#b3a690);--line:light-dark(#e6dccb,#3a3124);--panel:light-dark(#fbf6ec,#1f1910);--band:light-dark(#f6b318,#33260d);--bandink:light-dark(#22180b,#f6e7c8);--bm:light-dark(#3d2606,#f6b318);--inst:#2f6fb8;--cost:#c4553b;--bk:#7d9a2e;--tva:#9a8f7e;--fee:#c9b089;--tax:#6f6658;--fix:#a0607e;--loss:#c4302b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,48px) max(5vw,16px)}
+.top{background:var(--band);color:var(--bandink)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(30px,4.4vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0 0 6px;font-weight:800;text-wrap:balance}
+.lead{font-size:17px;margin:0 0 22px;max-width:70ch}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:14px 28px;margin-bottom:22px}
+.kp small{display:block;font-size:14px;opacity:.85}
+.kp b{display:block;font-size:clamp(28px,4vw,44px);font-weight:800;letter-spacing:-.02em;white-space:nowrap;line-height:1.1}
+.kp i{font-style:normal;font-size:14px;opacity:.85;white-space:nowrap}
+.bar{display:flex;height:54px;border-radius:6px;overflow:hidden;background:color-mix(in srgb,var(--bandink) 12%,transparent)}
+.bar span{height:100%;transition:flex-basis .35s}
+.leg{display:grid;grid-template-columns:repeat(auto-fit,minmax(12.5em,1fr));gap:6px 22px;margin-top:14px;font-size:14px}
+.leg div{display:flex;gap:8px;align-items:baseline;justify-content:space-between;border-bottom:1px solid color-mix(in srgb,var(--bandink) 22%,transparent);padding-bottom:4px}
+.leg em{font-style:normal;display:flex;gap:7px;align-items:center}
+.leg em::before{content:"";width:11px;height:11px;border-radius:2px;background:var(--c);flex:none}
+.leg span{white-space:nowrap;font-variant-numeric:tabular-nums}
+.main{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:32px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px}
+.panel h2,.ledger h2{font-size:20px;margin:0 0 12px;letter-spacing:-.01em}
+.panel h3{font-size:15px;margin:18px 0 8px}
+.f{display:grid;grid-template-columns:minmax(0,1fr) 6.5em;gap:8px;align-items:center;margin-bottom:8px;font-size:15px}
+input[type=number],select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:7px 8px;width:100%;min-height:40px}
+input[type=number]{text-align:right;font-variant-numeric:tabular-nums}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--inst);outline-offset:2px}
+.f.w{grid-template-columns:minmax(0,1fr)}
+.f.w label{font-size:14px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+button{font:inherit;font-size:15px;min-height:44px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--mut)}
+.seg button[aria-pressed=true]{background:var(--inst);border-color:var(--inst);color:#fff}
+.hint{font-size:13px;color:var(--mut);margin:6px 0 0}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{font-size:13px;font-weight:500;color:var(--mut);text-align:right;padding:8px 6px;border-bottom:2px solid var(--ink);white-space:nowrap}
+th:nth-child(-n+2){text-align:left}
+td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:middle;text-align:right}
+td:nth-child(-n+2){text-align:left}
+td.n{white-space:nowrap;font-variant-numeric:tabular-nums}
+td input[type=number]{min-width:4.6em;max-width:6.2em}
+tr.off td:not(:first-child){opacity:.42}
+.nm{font-weight:700;font-size:15px;min-width:12em}
+.nm small{display:block;font-weight:400;font-size:13px;color:var(--mut)}
+.grp td{border-bottom:0;padding-top:22px;font-weight:700;font-size:13px;color:var(--mut);text-align:left}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--inst)}
+.tot td{border-top:2px solid var(--ink);border-bottom:0;font-weight:800}
+.inst{color:var(--inst)}.neg{color:var(--loss)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.tools button{padding:0 14px}
+details{margin-top:26px;border-top:1px solid var(--line);padding-top:14px;max-width:80ch}
+summary{cursor:pointer;font-weight:700;min-height:32px}
+details p,details li{font-size:15px}
+.note{font-size:13px;color:var(--mut);margin-top:12px}
+.nav{padding-block:10px;background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:2}
+.nav .wrap{display:flex;gap:6px 18px;white-space:nowrap;font-size:14px}
+.nav a{color:var(--ink);text-decoration:none;padding:6px 0;flex:none}
+.nav a:hover{text-decoration:underline}
+.docb{border-top:1px solid var(--line)}
+.doc{max-width:900px}
+.doc .kick{color:var(--mut);font-size:14px;margin:0}
+.doc h2{font-size:28px;line-height:1.1;letter-spacing:-.02em;margin:44px 0 12px;padding-top:14px;border-top:2px solid var(--ink)}
+.doc h3{font-size:18px;margin:26px 0 8px}
+.doc p,.doc li{max-width:72ch}
+.doc li{margin-bottom:6px}
+.doc a{color:var(--inst)}
+.doc .live{background:var(--band);color:var(--bandink);padding:12px 14px;border-radius:6px;font-weight:500;max-width:none}
+table.doc{margin:10px 0 18px;font-size:15px}
+table.doc th,table.doc td{text-align:left;vertical-align:top;white-space:normal}
+table.doc th{color:var(--ink);font-weight:700}
+ul.chk{list-style:none;padding-left:0}
+ul.chk li{position:relative;padding-left:30px}
+ul.chk li::before{content:"";position:absolute;left:0;top:4px;width:16px;height:16px;border:1.5px solid var(--mut);border-radius:3px}
+ul.chk li p{margin:0}
+html{scroll-padding-top:60px}
+@media(max-width:600px){.doc h2{font-size:24px}}
+@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.nm{min-width:0}.bar{height:40px}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;align-items:center;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mut);font-size:13px;text-align:left}.stack td:first-child{display:none}.stack .grp td,.stack .tot td{display:block}.stack .grp td::before,.stack .tot td::before{content:none}td input[type=number]{max-width:9em}}
+@media(prefers-reduced-motion:reduce){.bar span{transition:none}}
+</style>
+</head>
+<body>
+<section class="band top"><div class="wrap">
+<h1 id="ttl">Cât rămâne din fiecare leu încasat</h1>
+<p class="lead" id="lead"></p>
+<div class="kp" id="kp"></div>
+<div class="bar" id="bar" role="img" aria-label="Împărțirea încasărilor"></div>
+<div class="leg" id="leg"></div>
+</div></section>
+<nav class="nav band"><div class="wrap scroll" id="nav"><a href="#sim">Simulator</a><a href="#propunerea-pe-scurt">Propunerea pe scurt</a><a href="#rolurile">Rolurile</a><a href="#cele-4-video-uri-lunare">Cele 4 video-uri lunare</a><a href="#programul-de-date-optionale">Programul de date opționale</a><a href="#cercetare-si-date">Cercetare și date</a><a href="#procentele-institutului">Procentele institutului</a><a href="#evaluarea-stupinei-in-aplicatie">Evaluarea stupinei în aplicație</a><a href="#conditiile-colaborarii">Condițiile colaborării</a><a href="#alte-surse-de-venit-de-discutat">Alte surse de venit de discutat</a><a href="#puncte-deschise-si-pasii-urmatori">Puncte deschise și pașii următori</a></div></nav>
+
+<section class="band" id="sim"><div class="wrap main">
+<aside class="panel">
+<h2>Taxe și costuri</h2>
+<div class="f"><label for="tva">TVA (%)</label><input type="number" id="tva" min="0" max="30" step="1"></div>
+<div class="f w"><label for="appf">Plăți în aplicație</label><select id="appf"><option value="15">Google Play 15%</option><option value="3">Plată directă 3%</option></select></div>
+<div class="f"><label for="payf">Comision procesator plăți (%)</label><input type="number" id="payf" min="0" max="10" step="0.5"></div>
+<div class="f w"><label for="reg">Impozit</label><select id="reg"><option value="micro">Micro, % din venit</option><option value="profit">Impozit pe profit 16%</option></select></div>
+<div class="f" id="microRow"><label for="micro">Impozit micro (%)</label><input type="number" id="micro" min="0" max="5" step="0.5"></div>
+<h3>Costuri fixe BeeMonitor (lei/lună)</h3>
+<div id="fixed"></div>
+<h3>Nivelul de implicare al institutului</h3>
+<div class="seg" id="lvl"><button type="button" data-l="A">A: video</button><button type="button" data-l="B">B: + date</button><button type="button" data-l="C">C: + laborator</button></div>
+<p class="hint">Setează procentele pentru abonamente și venin. Echipamentele au 10% din profit la orice nivel. Le poți modifica apoi pe fiecare rând.</p>
+</aside>
+
+<div class="ledger">
+<h2>Surse de venit</h2>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Activ</th><th>Sursa</th><th>Cantitate</th><th>Preț (lei)</th><th>Cost/unit. (lei)</th><th>Institut (%)</th><th>Încasat/an</th><th>Institutul/an</th><th>BeeMonitor/an</th></tr></thead>
+<tbody id="tb"></tbody>
+</table></div>
+<div class="tools"><button type="button" id="all">Activează toate sursele</button><button type="button" id="reset">Revino la valorile de exemplu</button></div>
+<p class="note">Toate cantitățile, prețurile și costurile sunt exemple orientative, nu cotații. TVA, impozitul și comisioanele se verifică cu contabilul. Valorile tale se păstrează în acest browser.</p>
+<details><summary>Cum se calculează</summary>
+<ul>
+<li><b>Încasare netă</b> = încasarea fără TVA. La vânzările către firme (venin, date, studii, stupi adoptați) prețul e introdus deja fără TVA.</li>
+<li><b>Comisioane</b>: Google Play sau plata directă pentru abonamente și evaluări; procesatorul de plăți pentru restul vânzărilor către apicultori; niciun comision la transferurile între firme.</li>
+<li><b>Partea institutului</b>, după baza din propunere: abonamente, din încasarea netă minus comisioane; echipamente, 10% din profit (încasare netă minus cost direct, comision și impozit); studii, din marjă (încasare netă minus cost direct); evaluări și date (vânzare sau închiriere, 60%), din profitul după toate taxele (încasare netă minus comision minus impozit); venin, analize la cerere, certificare și cursuri, din încasarea netă.</li>
+<li><b>Venin</b>: cota apicultorilor (implicit 40%, media dintre 30%, 35% și 45%) se scade din valoarea veninului. Costul pe gram acoperă cheltuielile de teren.</li>
+<li><b>Impozit</b>: în regimul micro, procentul se aplică pe toată încasarea netă. Cu impozit pe profit, 16% din profitul rămas după costurile fixe.</li>
+<li><b>Profit BeeMonitor</b> = încasare netă − comisioane − costuri directe − apicultori − institut − costuri fixe − impozit.</li>
+</ul></details>
+</div>
+</div></section>
+<section class="band docb"><div class="wrap doc">
+<p class="kick">Propunere de colaborare BeeMonitor – Institutul apicol · 9 decembrie 2026</p>
+<h2 id="propunerea-pe-scurt">Propunerea pe scurt</h2>
+<p class="live" id="live"></p>
+<p>Propunem institutului un parteneriat pe termen lung: cercetătorii prezintă și evaluează pe YouTube ecosistemul BeeMonitor, iar institutul primește procente din abonamente, din echipamentele vândute și din veninul colectat.</p>
+<ul><li><p><b>BeeMonitor oferă:</b> aplicația cu AI, cutiile cu senzori, cântarul, colectorul de venin, infrastructura și toată producția video (script, filmare, montaj, publicare).</p></li><li><p><b>Institutul aduce:</b> autoritatea științifică, interpretarea datelor din echipamente, analize biologice pentru apicultori, procesarea și analiza veninului în laborator.</p></li><li><p><b>Institutul primește:</b> procente din cele trei surse de venit, 70% din analizele la cerere, 60% din vânzarea sau închirierea datelor și acces la un set de date reale de la stupine din toată țara, pentru cercetare și publicații.</p></li></ul>
+<p>Ritmul propus este de 4 video-uri pe lună, filmate într-o singură zi. Procentele sunt propuneri de discuție și se stabilesc în funcție de nivelul de implicare ales de institut.</p>
+<h2 id="rolurile">Rolurile</h2>
+<p>BeeMonitor poartă investiția, munca de producție și riscul financiar. Institutul aduce încrederea și expertiza, pe care nu le poate oferi altcineva.</p>
+<div class="scroll"><table class="doc"><tr><th></th><th>BeeMonitor</th><th>Institutul apicol</th></tr><tr><td>Infrastructură</td><td>Aplicația, AI-ul, serverele, stocarea datelor</td><td>—</td></tr><tr><td>Echipamente</td><td>Cutiile cu senzori, cântarul, colectorul de venin; echipamente pentru stupina institutului</td><td>Folosește echipamentele în stupina de cercetare</td></tr><tr><td>Video</td><td>Scriptul, filmarea, montajul, publicarea, canalul</td><td>Apare în video, verifică afirmațiile științifice</td></tr><tr><td>Date</td><td>Colectarea datelor, consimțământul utilizatorilor</td><td>Analiza și interpretarea datelor</td></tr><tr><td>Analize la cerere</td><td>Platforma prin care apicultorul comandă și primește rezultatul</td><td>Analizele biologice și concluziile pentru stupină</td></tr><tr><td>Venin</td><td>Colectoarele și organizarea colectării</td><td>Procesarea, analiza și buletinul pentru fiecare lot</td></tr><tr><td>Risc financiar</td><td>Integral</td><td>—</td></tr></table></div>
+<p>Contractul se încheie cu institutul, nu cu cercetătorii ca persoane fizice. Institutul numește un responsabil de proiect și cercetătorii care apar în video-uri.</p>
+<h2 id="cele-4-video-uri-lunare">Cele 4 video-uri lunare</h2>
+<p>În fiecare lună apar 4 video-uri, câte unul pe săptămână, toate filmate într-o singură zi de filmare. Temele se repetă lunar, iar conținutul urmează anul apicol.</p>
+<div class="scroll"><table class="doc"><tr><th>Săptămâna</th><th>Tema</th><th>Ce arată cercetătorul</th><th>Exemplu iarnă</th><th>Exemplu sezon activ</th></tr><tr><td>1</td><td>Ce se face acum în stupină</td><td>Lucrările lunii, explicate științific</td><td>Iernarea, controlul varroa în perioada fără puiet</td><td>Pregătirea pentru cules, prevenirea roirii</td></tr><tr><td>2</td><td>Mituri și greșeli frecvente</td><td>Ce spune știința despre practicile discutate des între apicultori</td><td>Hrănirea de iarnă, tratamente „din bătrâni”</td><td>Tratamente aplicate în cules, extragerea mierii necăpăcite</td></tr><tr><td>3</td><td>Aplicația BeeMonitor și AI-ul</td><td>Ce arată datele și cum se interpretează</td><td>Tiparele de iernare văzute în date</td><td>Alertele de roire, diagnosticul AI</td></tr><tr><td>4</td><td>Echipamentele BeeMonitor</td><td>Testarea cutiei cu senzori, a cântarului sau a colectorului de venin</td><td>Temperatura ghemului, pierderea de greutate peste iarnă</td><td>Câștigul zilnic la cules, colectarea veninului filmată în stupină</td></tr></table></div>
+<p><b>Cum se lucrează pe fiecare video</b></p>
+<ol><li><p>BeeMonitor scrie scriptul și îl trimite institutului cu cel puțin 7 zile înainte de filmare.</p></li><li><p>Institutul verifică afirmațiile științifice în 5 zile lucrătoare. Fără răspuns în termen, scriptul se consideră aprobat.</p></li><li><p>Filmarea are loc o zi pe lună, programată cu cel puțin 2 săptămâni înainte.</p></li><li><p>BeeMonitor montează și publică video-urile pe canalul BeeMonitor.</p></li></ol>
+<p><b>Reguli de conținut</b></p>
+<ul><li><p>Temele pentru „Mituri și greșeli” se aleg din discuțiile frecvente din grupurile de apicultori. În video nu apar nume, capturi de ecran sau persoane identificabile.</p></li><li><p>Nu se fac afirmații medicale despre venin sau apiterapie.</p></li><li><p>Fiecare video menționează că echipamentele sunt furnizate de BeeMonitor.</p></li><li><p>Datele de la clienți apar doar anonimizate, iar localizarea doar la nivel de județ sau regiune.</p></li></ul>
+<h2 id="programul-de-date-optionale">Programul de date opționale</h2>
+<p>Abonații BeeMonitor care aleg să-și ofere datele primesc o analiză a stupinei făcută de institut. Institutul primește astfel un set de date reale de la stupine din toată țara.</p>
+<p><b>Ce date se folosesc</b></p>
+<ul><li><p>rezultatele analizelor biologice;</p></li><li><p>datele introduse de apicultor în aplicație;</p></li><li><p>datele din echipamente (senzori, cântar);</p></li><li><p>zona în care se află stupina.</p></li></ul>
+<p><b>Cum funcționează</b></p>
+<ol><li><p>Abonatul alege explicit, în aplicație, să-și ofere datele. Își poate retrage acordul oricând.</p></li><li><p>Institutul face analizele biologice și interpretează datele împreună cu cele din aplicație și din zonă.</p></li><li><p>Abonatul primește analiza stupinei în aplicație.</p></li></ol>
+<p><b>Ce câștigă institutul</b></p>
+<p>Un set de date anonimizate, cu analize biologice, date de monitorizare și localizare la nivel de zonă, folosibil pentru cercetare și publicații. Regulile de folosire a datelor sunt la punctul 10 din condiții.</p>
+<h2 id="cercetare-si-date">Cercetare și date</h2>
+<p>Echipamentele și AI-ul BeeMonitor formează o rețea de monitorizare pe care institutul o folosește în cercetare. Datele obținute se pot vinde sau închiria, iar profitul se împarte 60% institutul, 40% BeeMonitor, indiferent cine a găsit clientul.</p>
+<p><b>Cercetarea</b></p>
+<ul><li><p>Institutul folosește gratuit, în cercetarea proprie, datele din programul de date opționale și AI-ul BeeMonitor.</p></li><li><p>Proiectele de cercetare comune (granturi, studii) folosesc echipamentele și AI-ul BeeMonitor. Bugetul fiecărui proiect se împarte separat.</p></li><li><p>Publicațiile menționează BeeMonitor ca sursă a datelor (punctul 10 din condiții).</p></li></ul>
+<p><b>Vânzarea și închirierea datelor</b></p>
+<div class="scroll"><table class="doc"><tr><th>Formă</th><th>Ce primește clientul</th><th>Exemple de clienți</th></tr><tr><td>Vânzare</td><td>Drept de folosire nelimitat în timp pentru un set de date fix</td><td>Universități, autorități, firme agricole</td></tr><tr><td>Închiriere</td><td>Acces pe o perioadă limitată la date actualizate, prin rapoarte sau API</td><td>Firme agricole, asigurători, asociații de apicultori</td></tr></table></div>
+<ul><li><p>Împărțirea: 60% institutul, 40% BeeMonitor, din profitul după taxe (încasarea fără TVA, minus comisioane și impozitul pe încasare).</p></li><li><p>Datele rămân ale BeeMonitor. Clientul primește doar dreptul de a le folosi și nu le poate revinde sau transmite mai departe.</p></li><li><p>Se vând sau se închiriază doar date anonimizate, cu localizarea la nivel de județ sau regiune.</p></li><li><p>Intră doar datele utilizatorilor care au acceptat explicit și folosirea lor comercială.</p></li><li><p>Fiecare client se aprobă de ambele părți. Oricare parte poate refuza un client care ar putea dăuna apicultorilor.</p></li><li><p>Rapoartele regionale din „Alte surse de venit” urmează aceleași reguli.</p></li></ul>
+<h2 id="procentele-institutului">Procentele institutului</h2>
+<p>Institutul primește procente din trei surse de venit, mai mari pe măsură ce se implică mai mult. Pentru rolurile descrise mai sus (video, analiza datelor, analize biologice și laborator de venin) se aplică nivelul C.</p>
+<div class="scroll"><table class="doc"><tr><th>Ce primește institutul</th><th>A: doar video</th><th>B: video + analiza datelor</th><th>C: B + analize la cerere + laborator venin</th></tr><tr><td>Abonamente (din încasările nete)</td><td>5%</td><td>10%</td><td>15%</td></tr><tr><td>Echipamente (din profit, nu din preț)</td><td>10%</td><td>10%</td><td>10%</td></tr><tr><td>Venin (din suma încasată pe lot)</td><td>0–3%</td><td>5%</td><td>10–15%</td></tr><tr><td>Analize la cerere plătite de apicultori</td><td>—</td><td>—</td><td>70% (platforma 30%)</td></tr></table></div>
+<p>Vânzarea și închirierea datelor se împart separat: 60% institutul, 40% BeeMonitor (secțiunea „Cercetare și date”).</p>
+<p>Evaluările stupinei cumpărate din aplicație au o împărțire separată: institutul primește 90% din profit (secțiunea următoare).</p>
+<p><b>De ce așa</b></p>
+<ul><li><p><b>Echipamentele, </b><b>10% din profit la toate nivelurile</b><b>.</b> La hardware profitul e mic, așa că un procent din preț ar putea depăși profitul.</p></li><li><p><b>Veninul, mai mult la nivelul C.</b> Acolo institutul face muncă de laborator, iar buletinul de analiză crește prețul veninului.</p></li><li><p><b>Analizele la cerere, majoritatea pentru institut.</b> Sunt munca lui directă. BeeMonitor pune platforma și clientul.</p></li></ul>
+<p>Procentele se plătesc pentru clienții veniți pe durata contractului, 24 de luni pentru fiecare client. Definițiile exacte și plata sunt la punctele 5–7 din condiții.</p>
+<h2 id="evaluarea-stupinei-in-aplicatie">Evaluarea stupinei în aplicație</h2>
+<p>Apicultorii pot cumpăra din aplicație o evaluare a stupinei, la trei niveluri de preț. Institutul primește 90% din profitul fiecărei evaluări.</p>
+<div class="scroll"><table class="doc"><tr><th>Evaluare</th><th>Preț (cu TVA)</th><th>Ce conține</th><th>Cine o face</th></tr><tr><td>Simplă</td><td>25 lei</td><td>Analiza AI a datelor din aplicație, raportată la baza de date apicolă validată de institut</td><td>AI-ul BeeMonitor, automat</td></tr><tr><td>Completă</td><td>50 lei</td><td>Analiza AI plus analizele pe care apicultorul le are deja făcute și la care BeeMonitor are acces, verificate de un cercetător</td><td>AI-ul BeeMonitor și un cercetător al institutului</td></tr><tr><td>Specifică</td><td>75 lei</td><td>De stabilit cu institutul</td><td>De stabilit</td></tr></table></div>
+<p><b>Împărțirea</b></p>
+<ul><li><p>Profitul este prețul după plata tuturor taxelor: TVA, comisionul magazinului de aplicații sau al procesatorului de plăți și impozitul datorat pe încasare.</p></li><li><p>Institutul primește 90% din profit, BeeMonitor 10%.</p></li><li><p>Costurile de funcționare ale AI-ului și ale aplicației rămân la BeeMonitor și nu se scad din profit.</p></li><li><p>Plata se face odată cu celelalte procente, pe baza raportului trimestrial.</p></li></ul>
+<p><b>Exemplu de calcul</b>, cu TVA 21%, comision de magazin 15% și impozit de 1% pe venit (microîntreprindere):</p>
+<div class="scroll"><table class="doc"><tr><th>Evaluare</th><th>Preț</th><th>Profit după taxe</th><th>Institutul (90%)</th><th>BeeMonitor (10%)</th></tr><tr><td>Simplă</td><td>25 lei</td><td>~17,4 lei</td><td>~15,6 lei</td><td>~1,7 lei</td></tr><tr><td>Completă</td><td>50 lei</td><td>~34,7 lei</td><td>~31,2 lei</td><td>~3,5 lei</td></tr><tr><td>Specifică</td><td>75 lei</td><td>~52,1 lei</td><td>~46,9 lei</td><td>~5,2 lei</td></tr></table></div>
+<p>Fără comisionul magazinului (plată directă, cu un procesator de ~2–3%), profitul crește cu aproximativ 15%.</p>
+<p><b>Condiții</b></p>
+<ul><li><p>Institutul validează baza de date apicolă și actualizările ei. BeeMonitor o integrează în aplicație.</p></li><li><p>Evaluarea simplă este orientativă și nu înlocuiește diagnosticul medicului veterinar. Răspunderea pentru conținutul ei este a BeeMonitor.</p></li><li><p>Evaluarea completă poartă semnătura cercetătorului. Răspunderea pentru conținutul ei este a institutului.</p></li><li><p>Cercetătorul verifică raportul generat de AI și analizele existente. Nu reface analiza de la zero.</p></li><li><p>Evaluarea completă se livrează în cel mult 72 de ore. La depășirea termenului, apicultorul își primește banii înapoi.</p></li><li><p>Institutul stabilește o capacitate lunară. Când cererile o depășesc, aplicația afișează termenul real de livrare.</p></li><li><p>La suspiciunea unei boli care trebuie declarată (de exemplu loca americană), evaluarea îl trimite pe apicultor la medicul veterinar sau la DSVSA și nu recomandă tratament.</p></li></ul>
+<h2 id="conditiile-colaborarii">Condițiile colaborării</h2>
+<p>Condițiile de mai jos sunt baza discuției. Textul juridic final se face cu un avocat.</p>
+<h3>1. Părțile</h3>
+<ul><li><p>Contractul se semnează între BeeMonitor și institut.</p></li><li><p>Institutul numește un responsabil de proiect și cercetătorii care apar în video-uri.</p></li><li><p>Dacă un cercetător pleacă, institutul îl înlocuiește în 60 de zile.</p></li></ul>
+<h3>2. Obligațiile institutului</h3>
+<ul><li><p><b>Video:</b> o zi de filmare pe lună, programată cu cel puțin 2 săptămâni înainte, în care se filmează toate cele 4 video-uri.</p></li><li><p><b>Verificarea scriptului:</b> 5 zile lucrătoare de la primire. Fără răspuns în termen, scriptul se consideră aprobat.</p></li><li><p><b>Analiza datelor:</b> o interpretare scurtă a datelor din echipamente pentru fiecare lună, folosită în video-uri.</p></li><li><p><b>Analize biologice:</b> rezultat în cel mult 10 zile lucrătoare de la primirea probei.</p></li><li><p><b>Venin:</b> procesare, analiză și buletin pentru fiecare lot în cel mult 14 zile, cu trasabilitate de la stupină la lot.</p></li></ul>
+<h3>3. Obligațiile BeeMonitor</h3>
+<ul><li><p>Scriptul, filmarea, montajul și publicarea video-urilor.</p></li><li><p>Aplicația, AI-ul, serverele și stocarea datelor.</p></li><li><p>Echipamente pentru stupina institutului, pe durata contractului.</p></li><li><p>Rapoartele trimestriale și plata procentelor la termen.</p></li></ul>
+<h3>4. Controlul asupra conținutului</h3>
+<ul><li><p>Institutul are ultimul cuvânt pe afirmațiile științifice. Un video nu se publică dacă institutul a marcat o afirmație ca incorectă.</p></li><li><p>BeeMonitor are ultimul cuvânt pe ton, montaj, titluri, miniaturi și produsele prezentate.</p></li><li><p>Institutul poate cere scoaterea unui video publicat doar pentru o eroare științifică dovedită. BeeMonitor îl corectează sau îl scoate în 7 zile.</p></li><li><p>Nu se fac afirmații medicale despre venin sau apiterapie.</p></li></ul>
+<h3>5. Baza de calcul a procentelor</h3>
+<ul><li><p><b>Încasări nete din abonamente:</b> suma încasată minus TVA, comisioanele procesatorului de plăți și rambursările.</p></li><li><p><b>Profitul</b><b> la echipamente:</b> prețul fără TVA minus costul direct (componente, asamblare, ambalaj, transport), comisionul procesatorului de plăți și impozitul datorat pe încasare. Lista de componente și costurile sunt puse la dispoziția institutului.</p></li><li><p><b>Venin:</b> suma încasată efectiv pe fiecare lot vândut.</p></li><li><p><b>Analize la cerere:</b> 70% institutul, 30% platforma, din prețul fără TVA.</p></li></ul>
+<h3>6. Rapoarte și plăți</h3>
+<ul><li><p><b>Raport trimestrial:</b> abonați activi și noi, încasări nete, echipamente vândute pe tip, marjă, loturi de venin vândute.</p></li><li><p><b>Plata:</b> în 30 de zile de la raport. Pentru venin, în 30 de zile de la încasarea lotului.</p></li><li><p><b>Verificare:</b> o dată pe an, institutul poate verifica documentele, pe cheltuiala lui. Dacă apare o diferență de peste 5% în defavoarea institutului, costul verificării îl suportă BeeMonitor.</p></li></ul>
+<h3>7. Clienții pentru care se plătesc procente</h3>
+<ul><li><p>Toți clienții veniți pe durata contractului, nu doar cei care au folosit un cod de reducere.</p></li><li><p>Procentul se plătește 24 de luni pentru fiecare client, de la primul abonament sau prima cumpărare.</p></li><li><p>Codurile de reducere servesc doar la măsurarea efectului fiecărui video.</p></li></ul>
+<h3>8. Neîndeplinirea obligațiilor</h3>
+<div class="scroll"><table class="doc"><tr><th>Situația</th><th>Consecința</th></tr><tr><td>O lună fără filmare din vina institutului</td><td>Avertisment scris și reprogramare</td></tr><tr><td>Două luni la rând fără filmare</td><td>Procentele pe acele luni se pierd</td></tr><tr><td>Trei luni fără filmare în 12 luni</td><td>BeeMonitor poate rezilia (punctul 12)</td></tr><tr><td>Boală, forță majoră, lună fără activitate în stupină</td><td>Reprogramare fără penalizare</td></tr><tr><td>BeeMonitor întârzie plata peste 30 de zile</td><td>Penalități de întârziere</td></tr><tr><td>BeeMonitor întârzie plata peste 90 de zile</td><td>Institutul poate rezilia</td></tr></table></div>
+<h3>9. Exclusivitate</h3>
+<ul><li><p>Pe durata contractului, institutul nu promovează public alte echipamente de monitorizare a stupilor, alte aplicații apicole cu AI sau alte colectoare și servicii de colectare a veninului.</p></li><li><p>Activitatea științifică nu e restricționată: institutul poate testa orice produs în cercetare și poate publica rezultatele.</p></li><li><p>Pe durata contractului, BeeMonitor nu lucrează cu alt institut pentru procesarea veninului sau pentru rolul științific din video-uri.</p></li><li><p>Timp de 6 luni după încheiere, institutul nu promovează un concurent direct.</p></li></ul>
+<h3>10. Datele</h3>
+<ul><li><p>BeeMonitor este operatorul datelor. Institutul le prelucrează în numele BeeMonitor, pe baza unui contract separat de prelucrare a datelor.</p></li><li><p>Datele se folosesc doar cu acordul explicit al utilizatorului, care îl poate retrage oricând.</p></li><li><p>În video-uri și publicații, localizarea apare doar la nivel de județ sau regiune.</p></li><li><p>Institutul poate publica pe date anonimizate, cu mențiunea sursei BeeMonitor. Trimite articolul cu 30 de zile înainte, ca informare.</p></li><li><p>Datele se vând sau se închiriază doar împreună, după regulile din secțiunea „Cercetare și date”. Niciuna dintre părți nu le vinde sau transmite separat.</p></li><li><p>După încheiere, institutul păstrează setul anonimizat pentru publicațiile deja începute și nu mai primește date noi.</p></li></ul>
+<h3>11. Drepturile asupra conținutului</h3>
+<ul><li><p>Video-urile și canalul aparțin BeeMonitor.</p></li><li><p>Cercetătorii acordă dreptul de folosire a imaginii fără limită de timp, pentru video-urile realizate pe durata contractului.</p></li><li><p>Institutul poate folosi fragmente pe canalele proprii, cu trimitere la video-ul original.</p></li><li><p>Metodele de laborator și rezultatele științifice rămân ale institutului. Designul echipamentelor, aplicația și algoritmii rămân ai BeeMonitor.</p></li></ul>
+<h3>12. Durata și încetarea</h3>
+<ul><li><p>Durata este de 2 ani, cu prelungire automată câte un an.</p></li><li><p>Oricare parte poate rezilia fără motiv, cu 3 luni preaviz.</p></li></ul>
+<div class="scroll"><table class="doc"><tr><th>Cum se încheie</th><th>Ce primește institutul după încheiere</th></tr><tr><td>Institutul se retrage</td><td>Procentele încă 6 luni pentru clienții aduși</td></tr><tr><td>BeeMonitor reziliază fără motiv</td><td>Procentele până la capătul celor 24 de luni pentru fiecare client adus</td></tr><tr><td>BeeMonitor reziliază pentru încălcări repetate (punctul 8)</td><td>Procentele încă 3 luni</td></tr><tr><td>BeeMonitor este vândut</td><td>Cumpărătorul preia contractul, sau institutul primește o sumă egală cu procentele din ultimele 12 luni</td></tr></table></div>
+<h3>13. Reputația</h3>
+<ul><li><p>Oricare parte poate ieși imediat dacă cealaltă e implicată într-un scandal public care îi afectează reputația.</p></li><li><p>Pe durata contractului, niciuna nu face declarații publice negative despre cealaltă.</p></li></ul>
+<h2 id="alte-surse-de-venit-de-discutat">Alte surse de venit de discutat</h2>
+<p>Pe lângă abonamente, echipamente, venin și evaluări, colaborarea poate deschide încă 24 de surse de venit. Le discutăm cu institutul ca să vedem ce e fezabil. Pentru fiecare sursă aleasă, cota institutului se stabilește separat.</p>
+<p><b>Surse în care institutul are un rol</b></p>
+<div class="scroll"><table class="doc"><tr><th>Sursa</th><th>Ce este</th><th>Cine plătește</th><th>Rolul institutului</th><th>Efort</th></tr><tr><td>Certificarea mierii cu cod QR</td><td>Codul de pe borcan arată datele stupului și analiza mierii</td><td>Apicultorul, pe lot sau pe etichetă</td><td>Analiza de autenticitate și origine botanică</td><td>Mic</td></tr><tr><td>Studii de teren pentru firme</td><td>Studii pe stupi monitorizați pentru tratamente, hrană sau pesticide</td><td>Producătorii</td><td>Coordonarea științifică și raportul</td><td>Mediu</td></tr><tr><td>Cursuri plătite</td><td>Colectarea veninului, monitorizarea, controlul varroa; online sau la stupină</td><td>Apicultorii</td><td>Predarea și diploma</td><td>Mic</td></tr><tr><td>Piață de familii și mătci verificate</td><td>Vânzări între apicultori, cu istoric de date și evaluare</td><td>Comision de la vânzător, plus evaluarea</td><td>Evaluarea (90% pentru institut)</td><td>Mediu</td></tr><tr><td>Stupi adoptați</td><td>Firme sau persoane plătesc anual pentru „stupii lor”, cu date și raport</td><td>Firmele (bugete ESG), persoanele</td><td>Raportul despre biodiversitate</td><td>Mediu</td></tr><tr><td>Finanțări și granturi de cercetare</td><td>Proiecte europene și naționale, cu BeeMonitor ca partener industrial</td><td>Finanțatorii</td><td>Partener de cercetare</td><td>Mediu</td></tr><tr><td>Rapoarte regionale</td><td>Date agregate: presiunea varroa, culesul, pierderile de iarnă</td><td>Asociații, autorități, firme agricole</td><td>Interpretarea datelor</td><td>Mediu</td></tr><tr><td>Clasamente pentru crescătorii de mătci</td><td>Performanța liniilor de mătci, din datele de producție</td><td>Crescătorii</td><td>Validarea științifică</td><td>Mediu</td></tr><tr><td>Alte produse ale stupului</td><td>Colectarea și analiza polenului, propolisului, lăptișorului de matcă</td><td>Cumpărătorii produselor</td><td>Analiza de laborator</td><td>Mare</td></tr><tr><td>Venin pentru cosmetice</td><td>Venin vândut direct producătorilor, cu buletin de analiză</td><td>Producătorii de cosmetice</td><td>Buletinul de analiză</td><td>Mediu</td></tr><tr><td>Brand propriu de miere monitorizată</td><td>Miere certificată cumpărată din rețea și vândută sub brandul BeeMonitor</td><td>Consumatorii</td><td>Analiza mierii</td><td>Mare</td></tr><tr><td>Kituri pentru școli</td><td>Stup de observație cu senzori, plus lecții</td><td>Școli, primării, proiecte educaționale</td><td>Lecțiile</td><td>Mediu</td></tr><tr><td>Comenzi grupate de consumabile</td><td>Hrană, faguri, rame, tratamente la preț de grup</td><td>Comision de la furnizori</td><td>Aprobarea produselor</td><td>Mic</td></tr><tr><td>Veniturile canalului YouTube</td><td>Reclame, sponsori care nu concurează cu BeeMonitor, linkuri de afiliere</td><td>YouTube, sponsorii</td><td>Apare în video-uri</td><td>Mic</td></tr></table></div>
+<p><b>Surse fără rol direct pentru institut</b></p>
+<div class="scroll"><table class="doc"><tr><th>Sursa</th><th>Ce este</th><th>Cine plătește</th><th>Efort</th></tr><tr><td>Harta culesului în timp real</td><td>Cântarele arată unde a pornit culesul, pentru stupăritul pastoral</td><td>Apicultorii, abonament superior</td><td>Mic</td></tr><tr><td>Registre obligatorii generate automat</td><td>Evidența tratamentelor și a mișcărilor stupilor, documente pentru vânzare și subvenții</td><td>Apicultorii, în abonament</td><td>Mic</td></tr><tr><td>Alertă la furt (GPS)</td><td>Alertă de mișcare cu localizare</td><td>Apicultorii, abonament superior</td><td>Mediu</td></tr><tr><td>Avertizarea tratamentelor fitosanitare</td><td>Fermierii anunță stropirile, apicultorii din zonă primesc alertă</td><td>Fermierii, firmele agricole sau un sponsor</td><td>Mediu</td></tr><tr><td>Servicii de polenizare cu dovadă</td><td>Legătura între fermieri și apicultori, cu date despre prezența stupilor</td><td>Comision din contract</td><td>Mediu</td></tr><tr><td>Echipamente închiriate</td><td>Abonament plus echipament, plătit lunar</td><td>Apicultorii</td><td>Mic</td></tr><tr><td>Parteneriate cu asigurătorii</td><td>Reducere la asigurare pentru stupii monitorizați</td><td>Comision de la asigurător</td><td>Mic</td></tr><tr><td>Abonament pentru stupine mari</td><td>Panou pentru sute de stupi, mai mulți utilizatori, acces prin API</td><td>Stupine mari, cooperative, asociații</td><td>Mic</td></tr><tr><td>Extindere în alte țări</td><td>Același model, cu un institut partener local</td><td>Clienții din acele țări</td><td>Mare</td></tr><tr><td>Licențierea tehnologiei</td><td>Senzorii, cântarul și colectorul, vândute sub alt brand</td><td>Alte firme sau institute</td><td>Mare</td></tr></table></div>
+<p><b>Ce trebuie verificat înainte</b></p>
+<ul><li><p>Cerințele legale pentru registrele apicole, pentru anunțarea tratamentelor fitosanitare și pentru subvențiile din programul apicol (DSVSA, APIA).</p></li><li><p>Rapoartele regionale cer acordul explicit al utilizatorilor pentru folosirea datelor agregate.</p></li><li><p>Sponsorii canalului și produsele din comenzile grupate se aprobă de ambele părți. Studiile plătite de producători nu apar în video-uri ca recomandări.</p></li><li><p>Nicio sursă nu face afirmații medicale despre produsele stupului.</p></li></ul>
+<p>Pentru prima discuție propunem trei surse cu institutul: certificarea mierii, studiile de teren și cursurile. Fără rolul institutului, BeeMonitor poate începe cu harta culesului, registrele obligatorii și alerta la furt.</p>
+<h2 id="puncte-deschise-si-pasii-urmatori">Puncte deschise și pașii următori</h2>
+<p>Trei puncte se stabilesc împreună cu institutul înainte de contract.</p>
+<ul class="chk"><li><p><b>Venin: doar procent, sau procent plus un minim pe gram?</b> Un minim garantat acoperă costul de laborator dacă prețul veninului scade, dar mută riscul la BeeMonitor.</p></li><li><p><b>Analizele biologice pentru abonați:</b> se plătesc separat de apicultor (și se aplică împărțirea 70/30) sau sunt incluse în abonament? Dacă sunt incluse, trebuie stabilit cine plătește costul de laborator.</p></li><li><p><b>Echipamentele din stupina institutului:</b> rămân la institut la final sau se întorc la BeeMonitor?</p></li></ul>
+<ul class="chk"><li><p><b>Evaluarea stupinei și programul de date opționale:</b> abonații care își oferă datele primesc gratuit evaluarea simplă, sau altă analiză?</p></li><li><p><b>Evaluarea specifică de 75 lei:</b> ce conține și cine o face.</p></li></ul>
+<ul class="chk"><li><p><b>Alte surse de venit:</b> care sunt fezabile pentru institut și ce cotă primește la fiecare.</p></li></ul>
+<ul class="chk"><li><p><b>Finanțarea colectoarelor de venin:</b> cine plătește colectoarele, cum se organizează colectarea și cât primesc apicultorii.</p></li><li><p><b>Baza de date și AI-ul după încetarea colaborării:</b> poate BeeMonitor să folosească în continuare baza de date validată de institut și AI-ul antrenat pe ea?</p></li><li><p><b>Numele și logo-ul institutului:</b> unde se pot folosi (aplicație, echipamente, etichete, reclame) și cine aprobă fiecare folosire.</p></li><li><p><b>Plata către institut:</b> ce reguli are institutul pentru contractele cu firme private și dacă facturează cu TVA.</p></li><li><p><b>Certificarea veninului:</b> are laboratorul institutului standardele cerute pentru veninul de puritate mare (de exemplu GMP)?</p></li><li><p><b>Evaluările după încetarea colaborării:</b> ce se întâmplă cu evaluarea verificată de cercetător și cu cererile deja plătite.</p></li><li><p><b>Confidențialitatea:</b> cum se protejează informațiile despre costuri și marje pe care institutul le vede la verificare.</p></li><li><p><b>Bilanțul periodic:</b> o întâlnire de evaluare (de exemplu la 6 luni) și ce indicatori se urmăresc.</p></li><li><p><b>Partenerul și calendarul:</b> numele institutului, persoana de contact, data de început, video-ul pilot și primul sezon de venin.</p></li><li><p><b>Studiile de teren:</b> cota institutului (simulatorul folosește provizoriu 50% din marjă).</p></li></ul>
+<p><b>Pașii următori</b></p>
+<ol><li><p>Întâlnire cu institutul pe baza acestei propuneri și alegerea nivelului de implicare.</p></li><li><p>Stabilirea prețurilor (abonament, echipamente, venin), ca procentele să poată fi calculate în sume.</p></li><li><p>Un video pilot, filmat și publicat, înainte de semnarea contractului pe 2 ani.</p></li><li><p>Contractul final, verificat de un avocat, plus contractul separat de prelucrare a datelor.</p></li></ol>
+</div></section>
+
+<script>
+{
+const D={
+ s:{tva:21,appf:15,payf:2.5,reg:'micro',micro:1,lvl:'C',fix:[['Servere și AI',1500],['Producția video',2000],['Marketing',1500],['Alte cheltuieli',1000]]},
+ r:[
+ {g:'Aplicația',k:'sub',n:'Abonament BeeMonitor',u:'abonați activi',per:12,q:300,p:30,c:2,i:15,b:'net',ch:'app',vat:1,on:1,pu:'lei/lună'},
+ {g:'Aplicația',k:'e25',n:'Evaluare simplă (AI)',u:'cereri/lună',per:12,q:100,p:25,c:1,i:90,b:'profit',ch:'app',vat:1,on:1},
+ {g:'Aplicația',k:'e50',n:'Evaluare completă',u:'cereri/lună',per:12,q:40,p:50,c:1,i:90,b:'profit',ch:'app',vat:1,on:1},
+ {g:'Aplicația',k:'e75',n:'Evaluare specifică',u:'cereri/lună',per:12,q:10,p:75,c:1,i:90,b:'profit',ch:'app',vat:1,on:1},
+ {g:'Aplicația',k:'lab',n:'Analize biologice la cerere',u:'analize/lună',per:12,q:20,p:150,c:0,i:70,b:'value',ch:'pay',vat:1,on:1},
+ {g:'Aplicația',k:'map',n:'Harta culesului (supliment)',u:'abonați activi',per:12,q:50,p:20,c:0,i:15,b:'net',ch:'app',vat:1,on:0,pu:'lei/lună'},
+ {g:'Aplicația',k:'theft',n:'Alertă la furt (supliment)',u:'abonați activi',per:12,q:80,p:10,c:1,i:15,b:'net',ch:'app',vat:1,on:0,pu:'lei/lună'},
+ {g:'Echipamente',k:'sensor',n:'Cutie cu senzori',u:'bucăți/an',per:1,q:150,p:900,c:550,i:10,b:'hw',ch:'pay',vat:1,on:1},
+ {g:'Echipamente',k:'scale',n:'Cântar',u:'bucăți/an',per:1,q:80,p:1200,c:800,i:10,b:'hw',ch:'pay',vat:1,on:1},
+ {g:'Echipamente',k:'coll',n:'Colector de venin (vânzare)',u:'bucăți/an',per:1,q:20,p:300,c:200,i:10,b:'hw',ch:'pay',vat:1,on:0},
+ {g:'Venin',k:'venom',n:'Venin colectat',u:'grame/sezon',per:1,q:1760,p:250,c:6,i:10,b:'value',ch:'none',vat:0,on:1,o:40,pu:'lei/g'},
+ {g:'Cercetare și date',k:'dsale',n:'Vânzare de date (licență)',u:'contracte/an',per:1,q:2,p:20000,c:0,i:60,b:'profit',ch:'none',vat:0,on:1},
+ {g:'Cercetare și date',k:'drent',n:'Închiriere de date (acces)',u:'clienți activi',per:12,q:3,p:1500,c:0,i:60,b:'profit',ch:'none',vat:0,on:1,pu:'lei/lună'},
+ {g:'Alte surse',k:'qr',n:'Certificarea mierii (cod QR)',u:'loturi/an',per:1,q:200,p:100,c:10,i:60,b:'value',ch:'pay',vat:1,on:0},
+ {g:'Alte surse',k:'course',n:'Cursuri plătite',u:'participanți/an',per:1,q:60,p:400,c:50,i:40,b:'value',ch:'pay',vat:1,on:0},
+ {g:'Alte surse',k:'study',n:'Studii de teren pentru firme',u:'studii/an',per:1,q:1,p:50000,c:10000,i:50,b:'margin',ch:'none',vat:0,on:0},
+ {g:'Alte surse',k:'esg',n:'Stupi adoptați de firme',u:'firme/an',per:1,q:5,p:10000,c:3000,i:10,b:'margin',ch:'none',vat:0,on:0},
+ {g:'Alte surse',k:'mkt',n:'Piața de familii și mătci',u:'vânzări/an',per:1,q:100,p:30,c:0,i:0,b:'net',ch:'pay',vat:1,on:0,pu:'lei comision'},
+ {g:'Alte surse',k:'yt',n:'Canalul YouTube',u:'luni',per:1,q:12,p:300,c:0,i:0,b:'net',ch:'none',vat:0,on:0,pu:'lei/lună'},
+ {g:'Alte surse',k:'bulk',n:'Comenzi grupate (comision)',u:'comenzi/an',per:1,q:10,p:500,c:0,i:0,b:'net',ch:'none',vat:0,on:0}
+ ]};
+const LV={A:[5,2],B:[10,5],C:[15,10]},EQ=['sub','map','theft'];
+const BL={net:'din încasarea netă',margin:'din marjă',profit:'din profitul după taxe',hw:'din profit',value:'din încasarea netă'};
+const KEY='bm-sim-v2';
+let S;
+const clone=o=>JSON.parse(JSON.stringify(o));
+try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.s&&x.r&&x.r.length===D.r.length)S=x}catch(e){}
+if(!S)S=clone(D);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+const lei=v=>Math.round(v).toLocaleString('ro-RO')+' lei';
+const num=v=>{const n=parseFloat(v);return isFinite(n)&&n>=0?n:0};
+
+function calc(){
+ const s=S.s,T=s.tva/100,mic=s.reg==='micro'?s.micro/100:0;
+ const t={g:0,vat:0,fee:0,dc:0,bk:0,inst:0,pre:0,net:0,mic:0};
+ const rows=S.r.map(r=>{
+  const u=r.q*r.per,g=u*r.p,net=r.vat?g/(1+T):g,fee=net*(r.ch==='app'?s.appf:r.ch==='pay'?s.payf:0)/100;
+  const dc=u*r.c,bk=net*(r.o||0)/100,mt=net*mic;
+  const base=r.b==='hw'?net-dc-fee-mt:r.b==='margin'?net-dc:r.b==='profit'?net-fee-mt:r.b==='net'?net-fee:net;
+  const inst=Math.max(0,base)*r.i/100,pre=net-fee-dc-bk-inst;
+  const x={g,vat:g-net,net,fee,dc,bk,inst,pre,mt};
+  if(r.on){for(const k in t)t[k]+=k==='mic'?mt:x[k]}
+  return x});
+ const fix=s.fix.reduce((a,f)=>a+f[1],0)*12;
+ const tax=s.reg==='micro'?t.mic:0.16*Math.max(0,t.pre-fix);
+ return {rows,t,fix,tax,profit:t.pre-fix-tax};
+}
+
+function settings(){
+ const s=S.s;$('tva').value=s.tva;$('appf').value=s.appf;$('payf').value=s.payf;$('reg').value=s.reg;$('micro').value=s.micro;
+ $('microRow').style.display=s.reg==='micro'?'':'none';
+ $('fixed').innerHTML=s.fix.map((f,i)=>`<div class="f"><label for="fx${i}">${f[0]}</label><input type="number" id="fx${i}" data-fx="${i}" min="0" step="100" value="${f[1]}"></div>`).join('');
+ document.querySelectorAll('#lvl button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===s.lvl));
+}
+
+function table(){
+ let h='',g='';
+ S.r.forEach((r,i)=>{
+  if(r.g!==g){g=r.g;h+=`<tr class="grp"><td colspan="9">${g}</td></tr>`}
+  h+=`<tr class="${r.on?'':'off'}" data-i="${i}"><td data-l="Activ"><input type="checkbox" id="on${i}" data-k="on" ${r.on?'checked':''} aria-label="Activ: ${r.n}"></td>
+  <td data-l=""><div class="nm">${r.n}<small id="h${i}"></small></div></td>
+  <td data-l="Cantitate (${r.u})"><input type="number" id="q${i}" data-k="q" min="0" value="${r.q}" aria-label="Cantitate, ${r.u}"></td>
+  <td data-l="Preț (${r.pu||'lei'})"><input type="number" id="p${i}" data-k="p" min="0" value="${r.p}" aria-label="Preț, ${r.pu||'lei'}"></td>
+  <td data-l="Cost/unitate (lei)"><input type="number" id="c${i}" data-k="c" min="0" value="${r.c}" aria-label="Cost pe unitate"></td>
+  <td data-l="Institut (%)"><input type="number" id="i${i}" data-k="i" min="0" max="100" value="${r.i}" aria-label="Procent institut"></td>
+  <td class="n" data-l="Încasat/an" id="g${i}"></td><td class="n inst" data-l="Institutul/an" id="n${i}"></td><td class="n" data-l="BeeMonitor/an" id="b${i}"></td></tr>`});
+ h+=`<tr class="tot"><td></td><td data-l="">Total surse active</td><td></td><td></td><td></td><td></td><td class="n" data-l="Încasat/an" id="tg"></td><td class="n inst" data-l="Institutul/an" id="tn"></td><td class="n" data-l="BeeMonitor/an, înainte de costuri fixe" id="tb2"></td></tr>`;
+ $('tb').innerHTML=h;
+}
+
+function draw(){
+ const R=calc(),t=R.t,s=S.s;
+ R.rows.forEach((x,i)=>{const r=S.r[i];
+  $('h'+i).textContent=`${r.q.toLocaleString('ro-RO')} ${r.u}`+(r.o?` · apicultori ${r.o}%`:'')+` · institut ${r.i}% ${BL[r.b]}`;
+  $('g'+i).textContent=lei(x.g);$('n'+i).textContent=lei(x.inst);
+  const b=x.pre-(s.reg==='micro'?x.mt:0);$('b'+i).textContent=lei(b);$('b'+i).className='n'+(b<0?' neg':'');
+  document.querySelector(`tr[data-i="${i}"]`).className=r.on?'':'off'});
+ $('tg').textContent=lei(t.g);$('tn').textContent=lei(t.inst);$('tb2').textContent=lei(t.pre-(s.reg==='micro'?t.mic:0));
+ const P=R.profit,loss=P<0;
+ $('ttl').textContent=t.g?(loss?`Pierdere de ${lei(-P)} pe an`:`BeeMonitor păstrează ${Math.round(P/t.g*100)} lei din fiecare 100 încasați`):'Activează cel puțin o sursă de venit';
+ $('lead').textContent=t.g?`Din ${lei(t.g)} încasați pe an, după TVA, comisioane, impozit, costuri, apicultori și institut.`:'';
+ $('kp').innerHTML=[['Profit BeeMonitor',P],['Institutul primește',t.inst],['Apicultorii primesc din venin',t.bk],['Încasat în total',t.g]].map(a=>`<div><small>${a[0]} pe an</small><b${a[1]<0?' class="neg"':''}>${lei(a[1])}</b><i>${lei(a[1]/12)} pe lună</i></div>`).join('');
+ const seg=[['TVA',t.vat,'--tva'],['Comisioane',t.fee,'--fee'],['Impozit',R.tax,'--tax'],['Costuri directe',t.dc,'--cost'],['Apicultori (din venin)',t.bk,'--bk'],['Institutul',t.inst,'--inst'],['Costuri fixe',R.fix,'--fix'],[loss?'Pierdere':'Profit BeeMonitor',P,loss?'--loss':'--bm']];
+ const den=Math.max(t.g,t.g-P,1);
+ $('bar').innerHTML=seg.filter(x=>!loss||x[0]!=='Pierdere').map(x=>`<span title="${x[0]}: ${lei(x[1])}" style="flex:0 0 ${Math.max(0,x[1])/den*100}%;background:var(${x[2]})"></span>`).join('');
+ $('leg').innerHTML=seg.map(x=>`<div><em style="--c:var(${x[2]})">${x[0]}</em><span>${lei(Math.abs(x[1]))} · ${t.g?Math.round(Math.abs(x[1])/t.g*100):0}%</span></div>`).join('');
+ $('live').textContent=t.g?`Cu cifrele din simulator, pe an: încasat ${lei(t.g)}; institutul primește ${lei(t.inst)}; apicultorii primesc din venin ${lei(t.bk)}; profitul BeeMonitor este ${lei(P)}.`:'Activează în simulator cel puțin o sursă de venit ca să vezi sumele.';
+ save();
+}
+
+function level(l){S.s.lvl=l;const v=LV[l];S.r.forEach(r=>{if(EQ.includes(r.k))r.i=v[0];if(r.k==='venom')r.i=v[1]});settings();table();draw()}
+
+document.addEventListener('input',e=>{const el=e.target;
+ if(el.closest('#tb')){const i=+el.closest('tr').dataset.i,k=el.dataset.k;if(k==='on')S.r[i].on=el.checked?1:0;else S.r[i][k]=k==='i'?Math.min(100,num(el.value)):num(el.value);draw();return}
+ if(el.dataset.fx!==undefined){S.s.fix[+el.dataset.fx][1]=num(el.value);draw();return}
+ if(['tva','payf','micro'].includes(el.id)){S.s[el.id]=num(el.value);draw()}
+});
+document.addEventListener('change',e=>{const el=e.target;
+ if(el.id==='appf'){S.s.appf=+el.value;draw()}
+ if(el.id==='reg'){S.s.reg=el.value;$('microRow').style.display=el.value==='micro'?'':'none';draw()}
+});
+$('lvl').addEventListener('click',e=>{const b=e.target.closest('button');if(b)level(b.dataset.l)});
+$('all').addEventListener('click',()=>{S.r.forEach(r=>r.on=1);table();draw()});
+$('reset').addEventListener('click',()=>{S=clone(D);settings();table();draw()});
+settings();table();draw();
+}
+</script>
+</body>
+</html>

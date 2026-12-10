@@ -135,7 +135,7 @@ html{scroll-padding-top:60px}
 <ul>
 <li><b>Încasare netă</b> = încasarea fără TVA. La vânzările către firme (venin, date, studii, stupi adoptați) prețul e introdus deja fără TVA.</li>
 <li><b>Comisioane</b>: Google Play sau plata directă pentru abonamente și evaluări; procesatorul de plăți pentru restul vânzărilor către apicultori; niciun comision la transferurile între firme.</li>
-<li><b>Partea institutului</b>, după baza din propunere: abonamente, din încasarea netă minus comisioane; echipamente, 10% din profit (încasare netă minus cost direct, comision și impozit); studii, din marjă (încasare netă minus cost direct); evaluări și date (vânzare sau închiriere, 60%), din profitul după toate taxele (încasare netă minus comision minus impozit); venin, certificare și cursuri, din încasarea netă.</li>
+<li><b>Partea institutului</b>, după baza din propunere: abonamente, din profitul după toate taxele (încasare netă minus comision și impozit); echipamente, 10% din profit (încasare netă minus cost direct, comision și impozit); studii, din marjă (încasare netă minus cost direct); evaluări și date (vânzare sau închiriere, 60%), din profitul după toate taxele (încasare netă minus comision minus impozit); venin, certificare și cursuri, din încasarea netă.</li>
 <li><b>Venin</b>: cota apicultorilor (implicit 40%, media dintre 30%, 35% și 45%) se scade din valoarea veninului. Costul pe gram acoperă cheltuielile de teren.</li>
 <li><b>Impozit</b>: în regimul micro, procentul se aplică pe toată încasarea netă. Cu impozit pe profit, 16% din profitul rămas după costurile fixe.</li>
 <li><b>Profit BeeMonitor</b> = încasare netă − comisioane − costuri directe − apicultori − institut − costuri fixe − impozit.</li>
@@ -177,7 +177,7 @@ html{scroll-padding-top:60px}
 <ul><li><p>Împărțirea: 60% institutul, 40% BeeMonitor, din profitul după taxe (încasarea fără TVA, minus comisioane și impozitul pe încasare).</p></li><li><p>Datele rămân ale BeeMonitor. Clientul primește doar dreptul de a le folosi și nu le poate revinde sau transmite mai departe.</p></li><li><p>Se vând sau se închiriază doar date anonimizate, cu localizarea la nivel de județ sau regiune.</p></li><li><p>Intră doar datele utilizatorilor care au acceptat explicit și folosirea lor comercială.</p></li><li><p>Fiecare client se aprobă de ambele părți. Oricare parte poate refuza un client care ar putea dăuna apicultorilor.</p></li><li><p>Rapoartele regionale din „Alte surse de venit” urmează aceleași reguli.</p></li></ul>
 <h2 id="procentele-institutului">Procentele institutului</h2>
 <p>Institutul primește procente din trei surse de venit, mai mari pe măsură ce se implică mai mult. Pentru rolurile descrise mai sus (video, analiza datelor, analize biologice și laborator de venin) se aplică nivelul C.</p>
-<div class="scroll"><table class="doc"><tr><th>Ce primește institutul</th><th>A: doar video</th><th>B: video + analiza datelor</th><th>C: B + analize la cerere + laborator venin</th></tr><tr><td>Abonamente (din încasările nete)</td><td>5%</td><td>10%</td><td>15%</td></tr><tr><td>Echipamente (din profit, nu din preț)</td><td>10%</td><td>10%</td><td>10%</td></tr><tr><td>Venin (din suma încasată pe lot)</td><td>0–3%</td><td>5%</td><td>10–15%</td></tr><tr><td>Analize la cerere plătite de apicultori</td><td>—</td><td>—</td><td>70% (platforma 30%)</td></tr></table></div>
+<div class="scroll"><table class="doc"><tr><th>Ce primește institutul</th><th>A: doar video</th><th>B: video + analiza datelor</th><th>C: B + analize la cerere + laborator venin</th></tr><tr><td>Abonamente (din profitul după taxe)</td><td>5%</td><td>10%</td><td>15%</td></tr><tr><td>Echipamente (din profit, nu din preț)</td><td>10%</td><td>10%</td><td>10%</td></tr><tr><td>Venin (din suma încasată pe lot)</td><td>0–3%</td><td>5%</td><td>10–15%</td></tr><tr><td>Analize la cerere plătite de apicultori</td><td>—</td><td>—</td><td>70% (platforma 30%)</td></tr></table></div>
 <p>Vânzarea și închirierea datelor se împart separat: 60% institutul, 40% BeeMonitor (secțiunea „Cercetare și date”).</p>
 <p>Evaluările stupinei cumpărate din aplicație au o împărțire separată: institutul primește 90% din profit (secțiunea următoare).</p>
 <p><b>De ce așa</b></p>
@@ -204,7 +204,7 @@ html{scroll-padding-top:60px}
 <h3>4. Controlul asupra conținutului</h3>
 <ul><li><p>Institutul are ultimul cuvânt pe afirmațiile științifice. Un video nu se publică dacă institutul a marcat o afirmație ca incorectă.</p></li><li><p>BeeMonitor are ultimul cuvânt pe ton, montaj, titluri, miniaturi și produsele prezentate.</p></li><li><p>Institutul poate cere scoaterea unui video publicat doar pentru o eroare științifică dovedită. BeeMonitor îl corectează sau îl scoate în 7 zile.</p></li><li><p>Nu se fac afirmații medicale despre venin sau apiterapie.</p></li></ul>
 <h3>5. Baza de calcul a procentelor</h3>
-<ul><li><p><b>Încasări nete din abonamente:</b> suma încasată minus TVA, comisioanele procesatorului de plăți și rambursările.</p></li><li><p><b>Profitul</b><b> la echipamente:</b> prețul fără TVA minus costul direct (componente, asamblare, ambalaj, transport), comisionul procesatorului de plăți și impozitul datorat pe încasare. Lista de componente și costurile sunt puse la dispoziția institutului.</p></li><li><p><b>Venin:</b> suma încasată efectiv pe fiecare lot vândut.</p></li><li><p><b>Analize la cerere:</b> 70% institutul, 30% platforma, din prețul fără TVA.</p></li></ul>
+<ul><li><p><b>Profitul din abonamente:</b> suma încasată după plata tuturor taxelor: minus TVA, comisioanele magazinului de aplicații sau ale procesatorului de plăți, rambursările și impozitul datorat pe încasare.</p></li><li><p><b>Profitul</b><b> la echipamente:</b> prețul fără TVA minus costul direct (componente, asamblare, ambalaj, transport), comisionul procesatorului de plăți și impozitul datorat pe încasare. Lista de componente și costurile sunt puse la dispoziția institutului.</p></li><li><p><b>Venin:</b> suma încasată efectiv pe fiecare lot vândut.</p></li><li><p><b>Analize la cerere:</b> 70% institutul, 30% platforma, din prețul fără TVA.</p></li></ul>
 <h3>6. Rapoarte și plăți</h3>
 <ul><li><p><b>Raport trimestrial:</b> abonați activi și noi, încasări nete, echipamente vândute pe tip, marjă, loturi de venin vândute.</p></li><li><p><b>Plata:</b> în 30 de zile de la raport. Pentru venin, în 30 de zile de la încasarea lotului.</p></li><li><p><b>Verificare:</b> o dată pe an, institutul poate verifica documentele, pe cheltuiala lui. Dacă apare o diferență de peste 5% în defavoarea institutului, costul verificării îl suportă BeeMonitor.</p></li></ul>
 <h3>7. Clienții pentru care se plătesc procente</h3>
@@ -246,12 +246,12 @@ html{scroll-padding-top:60px}
 const D={
  s:{tva:21,appf:15,payf:2.5,reg:'micro',micro:1,lvl:'C',fix:[['Servere și AI',1500],['Producția video',2000],['Marketing',1500],['Alte cheltuieli',1000]]},
  r:[
- {g:'Aplicația',k:'sub',n:'Abonament BeeMonitor',u:'abonați activi',per:12,q:300,p:30,c:2,i:15,b:'net',ch:'app',vat:1,on:1,pu:'lei/lună'},
+ {g:'Aplicația',k:'sub',n:'Abonament BeeMonitor',u:'abonați activi',per:12,q:300,p:30,c:2,i:15,b:'profit',ch:'app',vat:1,on:1,pu:'lei/lună'},
  {g:'Aplicația',k:'e25',n:'Evaluare simplă (AI)',u:'cereri/lună',per:12,q:100,p:25,c:1,i:90,b:'profit',ch:'app',vat:1,on:1},
  {g:'Aplicația',k:'e50',n:'Evaluare completă',u:'cereri/lună',per:12,q:40,p:50,c:1,i:90,b:'profit',ch:'app',vat:1,on:1},
  {g:'Aplicația',k:'e75',n:'Evaluare specifică',u:'cereri/lună',per:12,q:10,p:75,c:1,i:90,b:'profit',ch:'app',vat:1,on:1},
- {g:'Aplicația',k:'map',n:'Harta culesului (supliment)',u:'abonați activi',per:12,q:50,p:20,c:0,i:15,b:'net',ch:'app',vat:1,on:0,pu:'lei/lună'},
- {g:'Aplicația',k:'theft',n:'Alertă la furt (supliment)',u:'abonați activi',per:12,q:80,p:10,c:1,i:15,b:'net',ch:'app',vat:1,on:0,pu:'lei/lună'},
+ {g:'Aplicația',k:'map',n:'Harta culesului (supliment)',u:'abonați activi',per:12,q:50,p:20,c:0,i:15,b:'profit',ch:'app',vat:1,on:0,pu:'lei/lună'},
+ {g:'Aplicația',k:'theft',n:'Alertă la furt (supliment)',u:'abonați activi',per:12,q:80,p:10,c:1,i:15,b:'profit',ch:'app',vat:1,on:0,pu:'lei/lună'},
  {g:'Echipamente',k:'sensor',n:'Cutie cu senzori',u:'bucăți/an',per:1,q:150,p:900,c:550,i:10,b:'hw',ch:'pay',vat:1,on:1},
  {g:'Echipamente',k:'scale',n:'Cântar',u:'bucăți/an',per:1,q:80,p:1200,c:800,i:10,b:'hw',ch:'pay',vat:1,on:1},
  {g:'Echipamente',k:'coll',n:'Colector de venin (vânzare)',u:'bucăți/an',per:1,q:20,p:300,c:200,i:10,b:'hw',ch:'pay',vat:1,on:0},
